@@ -1,0 +1,100 @@
+/* Menu, keranjang, dan ringkasan pesanan di form booking */
+.menu-wrap { max-width: 1120px; margin: 0 auto; text-align: left; }
+.menu-tabs {
+    position: sticky; top: 84px; z-index: 5;
+    display: flex; gap: .6rem; overflow-x: auto; margin: 0 -6px 1rem; padding: .75rem 6px;
+    scrollbar-width: none; background: var(--cream);
+}
+.menu-tabs::-webkit-scrollbar { display: none; }
+.menu-tabs button {
+    flex: none; min-height: 44px; padding: .5rem 1.1rem; cursor: pointer;
+    font: 600 .9rem 'Inter', sans-serif; color: var(--ink); background: var(--white);
+    border: 2px solid var(--ink); border-radius: 6px;
+}
+.menu-tabs button[aria-pressed="true"] { background: var(--ink); color: #ffd54a; }
+
+.menu-grid { scroll-margin-top: 160px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.menu-grid.cups { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dish {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink);
+}
+.dish img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; background: var(--cream-alt); }
+.cups .dish img { aspect-ratio: 1; }
+.dish-body { flex: 1; display: flex; flex-direction: column; padding: 1rem; }
+.dish h3 { font: 700 1.1rem/1.3 'Playfair Display', serif; }
+.dish-jp { font-size: .75rem; color: var(--brown-warm); margin-top: .15rem; }
+.dish-desc { font-size: .83rem; line-height: 1.5; color: var(--brown-mid); margin-top: .4rem; }
+.dish-options { margin-top: auto; padding-top: .6rem; }
+.dish-option { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 52px; }
+.dish-option + .dish-option { border-top: 1px solid var(--cream-deep); }
+.dish-label { display: block; font-size: .78rem; color: var(--brown-mid); }
+.dish-price strong { font-size: .95rem; color: var(--accent); white-space: nowrap; }
+
+.qty { display: flex; align-items: center; flex: none; }
+.qty-add, .qty-btn {
+    min-height: 44px; cursor: pointer; font: 600 .85rem 'Inter', sans-serif;
+    border: 2px solid var(--ink); border-radius: 6px; background: #ffd54a; color: var(--ink);
+}
+.qty-add { padding: 0 .8rem; }
+.qty-btn { width: 40px; font-size: 1.15rem; }
+.qty-btn:disabled { opacity: .4; cursor: not-allowed; }
+.qty-num { min-width: 30px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.menu-extras { margin-top: 1.75rem; padding: 1rem 1.25rem; background: #fff3d6; border: 3px solid var(--ink); border-radius: 12px; }
+.menu-extras h3 { font: 700 1.1rem 'Playfair Display', serif; }
+.extra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.extra-name { font-weight: 600; font-size: .92rem; }
+.extra-name small { display: block; font-weight: 400; color: var(--brown-mid); }
+.extra .dish-option { gap: 1rem; }
+.menu-foot { margin-top: 2rem; text-align: center; }
+
+.cart-bar {
+    position: fixed; z-index: 900; right: 2rem; bottom: 1.5rem;
+    display: none; align-items: center; gap: .9rem; min-height: 56px; padding: .6rem 1.2rem; cursor: pointer; white-space: nowrap;
+    font: 600 .95rem 'Inter', sans-serif; color: var(--white); background: var(--accent);
+    border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 5px 0 var(--ink);
+}
+.has-cart:not(.at-booking) .cart-bar { display: flex; }
+.has-cart:not(.at-booking) #toast.show { transform: translateY(-5rem); }
+.cart-bar span + span { padding-left: .9rem; border-left: 1px solid rgba(255,255,255,.5); }
+
+.cart-drawer {
+    position: fixed; inset: 0 0 0 auto; width: min(420px, 100%); height: 100%; max-width: none; max-height: none;
+    border: 0; border-left: 3px solid var(--ink); background: var(--cream); color: var(--brown-deep);
+}
+.cart-drawer::backdrop { background: rgba(46,28,21,.55); }
+.cart-inner { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; }
+.cart-head { display: flex; align-items: center; justify-content: space-between; }
+.cart-head h2 { font: 700 1.5rem 'Playfair Display', serif; }
+.cart-close { width: 44px; height: 44px; font-size: 1.5rem; cursor: pointer; background: none; border: 0; color: inherit; }
+.cart-scroll { flex: 1; overflow-y: auto; }
+.cart-lines { list-style: none; }
+.cart-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--cream-deep); }
+.cart-line-info span { display: block; font-size: .92rem; font-weight: 500; }
+.cart-line-info strong { font-size: .88rem; color: var(--accent); }
+.cart-empty { color: var(--brown-mid); line-height: 1.6; padding: 1rem 0; }
+.cart-total { display: flex; justify-content: space-between; font-weight: 600; padding: .9rem 0 .3rem; }
+.cart-hint { font-size: .8rem; line-height: 1.5; color: var(--brown-mid); }
+.cart-foot .btn { width: 100%; margin-top: .9rem; }
+.cart-clear { display: block; margin: .9rem auto 0; min-height: 44px; cursor: pointer; background: none; border: 0; color: var(--brown-mid); font: 500 .85rem 'Inter', sans-serif; text-decoration: underline; }
+
+.order-box { padding: .9rem 1rem; background: var(--cream); border: 2px solid var(--ink); border-radius: 10px; }
+.order-box a { display: inline-block; padding: .5rem 0; color: var(--accent); font-weight: 600; font-size: .88rem; }
+.order-title { font-size: .84rem; font-weight: 500; margin-bottom: .4rem; }
+
+.menu-wrap [hidden], .cart-drawer [hidden], .order-box [hidden] { display: none; }
+
+@media (max-width: 1024px) {
+    .menu-grid, .menu-grid.cups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .menu-tabs { top: 72px; margin-inline: -5.5vw; padding-inline: 5.5vw; }
+    .menu-grid, .menu-grid.cups { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .dish { flex-direction: row; align-items: stretch; }
+    .dish img, .cups .dish img { flex: none; width: 112px; height: auto; aspect-ratio: auto; object-fit: cover; }
+    .dish-body { min-width: 0; padding: .8rem; }
+    .dish h3 { font-size: 1rem; }
+    .cart-bar { left: 1rem; right: 1rem; bottom: 1rem; justify-content: space-between; gap: .6rem; padding-inline: .9rem; font-size: .88rem; }
+    .cart-bar span + span { padding-left: .6rem; }
+}

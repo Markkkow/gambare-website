@@ -29,6 +29,10 @@ public_html/                  (atau folder root domain kamu)
     └── .htaccess               ← blokir akses langsung ke bookings.json
 ```
 
+## Cara ubah menu dan harga
+
+Daftar menu di halaman customer ada di `menu-data.js`. Ubah nama atau harga di situ, lalu keranjang ikut berubah. Foto ada di `images/menu/` dengan nama sesuai id menu, misalnya `images/menu/shoyu-ramen.webp`. Kode keranjang ada di `cart.js` dan `cart.css`. Kalau PDF menu diganti, `files/menu-gambare-house.pdf` dan `menu-data.js` harus diubah bersama.
+
 ## Cara isi folder `images/`
 
 Semua path gambar di `index.html` sudah diarahkan ke folder di atas, jadi tinggal taruh file dengan **nama persis sama** ke folder yang sesuai:

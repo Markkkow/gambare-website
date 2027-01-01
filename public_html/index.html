@@ -9,6 +9,7 @@
     <link rel="apple-touch-icon" href="images/logo/apple-touch-icon.png">
     <title>Gambare House | Cafe & Beverages</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="cart.css">
     <style>
         :root {
             --brown-deep:  #2e1c15;
@@ -227,13 +228,7 @@
         .subtitle { color:var(--brown-warm); font-weight:300; font-size:.97rem; line-height:1.75; max-width:460px; margin:0 auto 3rem; }
 
         /* ─── MENU PDF ─── */
-        .menu-pdf-container { max-width: 900px; margin: 0 auto; }
-        .pdf-viewer {
-            position: relative; width: 100%; height: 600px;
-            border-radius: 12px; overflow: hidden;
-            box-shadow: 0 8px 32px rgba(46,28,21,.12); background: #f5f5f5;
-        }
-        .pdf-viewer embed, .pdf-viewer iframe { width: 100%; height: 100%; border: none; }
+        
         .pdf-download {
             display: inline-block; margin-top: 1.5rem; padding: .85rem 1.9rem;
             background: var(--brown-deep); color: var(--white);
@@ -510,7 +505,6 @@
             .booking-wrap .b-info{ order:2; } /* form pesan meja dulu, info kunjungan di bawahnya */
             .hero{ padding:7rem 1.5rem 4rem; }
             .section{ padding:4.5rem 5%; }
-            .pdf-viewer{ height:560px; }
         }
 
         /* MOBILE / TAB PORTRAIT (≤768px) */
@@ -579,7 +573,6 @@
                 padding:2px;
             }
 
-            .pdf-viewer{ height:420px; }
 
             .modal-box{ padding:1.4rem; border-radius:12px; }
             .modal-steps{ flex-direction:column; align-items:flex-start; gap:.6rem; }
@@ -618,7 +611,6 @@
 
             .section{ padding:3rem 5%; }
             .subtitle{ font-size:.9rem; }
-            .pdf-viewer{ height:340px; border-radius:8px; }
 
 
             .f-links{ flex-wrap:wrap; gap:1.2rem; }
@@ -647,7 +639,6 @@
         .nav-links a.active::after { width: 100%; }
         .section-title::after { content:''; display:block; width:48px; height:3px; border-radius:2px; background:var(--accent); margin:.8rem auto 0; }
         .subtitle { max-width: 520px; }
-        .pdf-viewer { border: 1px solid rgba(141,110,99,.15); border-radius: 16px; }
         .form-box { border-radius: 20px; padding: 2.5rem; border: 1px solid rgba(141,110,99,.1); box-shadow: 0 12px 40px rgba(46,28,21,.08); }
         input, textarea, select { border-radius: 10px; padding: .85rem 1rem; font-size: 1rem; min-height: 48px; background: var(--cream); }
         input:hover, textarea:hover, select:hover { border-color: rgba(141,110,99,.4); }
@@ -687,7 +678,7 @@
         .btn:active, .pdf-download:active { transform: translateY(5px) !important; box-shadow: 0 0 0 var(--ink) !important; }
         .btn-dark:disabled { box-shadow: 0 5px 0 var(--brown-warm); border-color: var(--brown-warm); }
         /* kartu: border tegas + bayangan offset */
-        .form-box, .table-banner, .pdf-viewer, .modal-box { border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 12px; }
+        .form-box, .table-banner, .modal-box { border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 12px; }
         .ramen-progress-card { border: 3px solid var(--ink); border-radius: 10px; background: #fff3d6; box-shadow: 4px 4px 0 var(--ink); }
         .info-ico { border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); border-radius: 6px; }
         /* progress bar bersegmen */
@@ -698,7 +689,7 @@
         .indicator.active { border-radius: 0; }
         .floor-badge { font-size: .45rem; border-radius: 0; padding: .3rem .4rem; }
         @media (max-width: 768px) {
-            .form-box, .table-banner, .pdf-viewer, .modal-box { box-shadow: 4px 4px 0 var(--ink); }
+            .form-box, .table-banner, .modal-box { box-shadow: 4px 4px 0 var(--ink); }
         }
 
     </style>
@@ -839,12 +830,12 @@
 <section id="menu" class="section">
     <span class="eyebrow">Menu Kami</span>
     <h2 class="section-title reveal">Daftar Menu</h2>
-    <p class="subtitle reveal">Lihat seluruh menu kami dengan detail lengkap dalam format PDF di bawah, swipe untuk menggeser menu.</p>
-    <div class="menu-pdf-container">
-        <div class="pdf-viewer reveal">
-            <iframe title="Menu Gambare House" loading="lazy" allowfullscreen="allowfullscreen" allow="autoplay; fullscreen; clipboard-write" scrolling="no" class="fp-iframe" src="https://heyzine.com/flip-book/5fd5605060.html" style="border: 1px solid lightgray; width: 100%; height: 400px;"></iframe>
-        </div>
-        <div style="text-align: center;">
+    <p class="subtitle reveal">Pilih menu favoritmu, masukkan ke keranjang, lalu pesan meja. Pesananmu ikut terkirim bersama booking.</p>
+    <div class="menu-wrap">
+        <div class="menu-tabs" id="menuTabs" role="group" aria-label="Kategori menu"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+        <div class="menu-extras" id="menuExtras" hidden></div>
+        <div class="menu-foot">
             <a href="files/menu-gambare-house.pdf" class="pdf-download" download>Download Menu PDF</a>
         </div>
     </div>
@@ -1034,7 +1025,21 @@
                 </div>
 
                 <div class="fg"><label for="bGuests">Jumlah Orang (estimasi)</label><input type="number" id="bGuests" min="1" max="160" required placeholder="Contoh: 4"></div>
-                <div class="fg"><label for="bNotes">Pesanan</label><textarea id="bNotes" placeholder="- Spicy Ramen = 1"></textarea></div>
+                <div class="fg">
+                    <div class="order-title">Pesanan Menu (opsional)</div>
+                    <div class="order-box">
+                        <div data-cart-empty>
+                            <p class="cart-hint">Belum ada menu dipilih. Kamu juga bisa pesan nanti di kafe.</p>
+                            <a href="#menu">Pilih menu</a>
+                        </div>
+                        <div data-cart-filled hidden>
+                            <ul class="cart-lines" id="orderLines"></ul>
+                            <div class="cart-total"><span>Estimasi total</span><span data-cart-total></span></div>
+                            <a href="#menu">Tambah menu lain</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="fg"><label for="bNotes">Catatan (opsional)</label><textarea id="bNotes" maxlength="500" placeholder="Contoh: tidak pedas, kursi bayi"></textarea></div>
 
                 <button type="submit" class="btn btn-dark" style="width:100%" id="submitBtn">
                     Pesan Meja via WhatsApp
@@ -1058,6 +1063,31 @@
     <p>&copy; 2026 Gambare House. All Rights Reserved.</p>
 </footer>
 
+<!-- ── KERANJANG ── -->
+<button type="button" class="cart-bar" id="cartBar" aria-haspopup="dialog">
+    <span data-cart-count></span><span data-cart-total></span><span>Lihat Keranjang</span>
+</button>
+<dialog class="cart-drawer" id="cartDrawer" aria-labelledby="cartTitle">
+    <div class="cart-inner">
+        <div class="cart-head">
+            <h2 id="cartTitle">Keranjang</h2>
+            <button type="button" class="cart-close" id="cartClose" aria-label="Tutup keranjang">×</button>
+        </div>
+        <div class="cart-scroll">
+            <p class="cart-empty" data-cart-empty>Keranjang masih kosong. Pilih menu dulu, lalu pesan meja.</p>
+            <ul class="cart-lines" id="cartLines"></ul>
+        </div>
+        <div class="cart-foot" data-cart-filled hidden>
+            <div class="cart-total"><span>Estimasi total</span><span data-cart-total></span></div>
+            <p class="cart-hint">Belum ada pembayaran di sini. Pesanan dikonfirmasi lewat WhatsApp.</p>
+            <button type="button" class="btn btn-dark" id="cartBook">Lanjut Pesan Meja</button>
+            <button type="button" class="cart-clear" id="cartClear">Kosongkan keranjang</button>
+        </div>
+    </div>
+</dialog>
+
+<script src="menu-data.js"></script>
+<script src="cart.js"></script>
 <script>
 /* ════════════════════════════════════════════════
    KETERSEDIAAN MEJA
@@ -1310,8 +1340,8 @@ function buildWAMessage(data) {
 
     if (data.notes && data.notes.trim()) {
         lines.push('');
-        lines.push('*Catatan Khusus*');
-        lines.push('    ' + data.notes);
+        lines.push('*Pesanan & Catatan*');
+        data.notes.split('\n').forEach(line => lines.push('    ' + line));
     }
 
     lines.push('');
@@ -1358,7 +1388,7 @@ document.getElementById('bookingForm').addEventListener('submit', function(e) {
     const time   = document.getElementById('bTime').value;
     const tables = parseInt(document.getElementById('bTables').value) || 1;
     const guests = document.getElementById('bGuests').value;
-    const notes  = document.getElementById('bNotes').value.trim();
+    const notes  = GambareCart.toNotes(document.getElementById('bNotes').value.trim());
 
     if (!validateBookingDate()) {
         toast('Tanggal booking hanya bisa hari ini sampai 5 hari ke depan.', false);
@@ -1434,6 +1464,8 @@ document.getElementById('modalSendWA').addEventListener('click', async function(
     document.getElementById('waModal').classList.remove('open');
     pendingBooking = null;
     toast('Booking ' + booking.name + ' tersimpan: ' + booking.tables + ' meja, pukul ' + formatTime(booking.time) + '.', true);
+
+    GambareCart.clear();
 
     // Reset form, tanggal tetap di tanggal yang baru dipesan
     document.getElementById('bookingForm').reset();
@@ -1768,6 +1800,7 @@ if (bookingFormForDate) bookingFormForDate.addEventListener('submit', e => { if 
 /* ════════════════════════════════════════════════
    INIT
 ═══════════════════════════════════════════════════ */
+GambareCart.init();
 startAvailabilityPolling(bDate ? bDate.value : bookingMinDate);
 refreshTableUI();
 updateStepperState();
