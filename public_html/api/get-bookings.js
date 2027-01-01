@@ -1,5 +1,6 @@
 import { json, supabaseRest, validDate } from '../lib/supabase.js';
 import { slotAvailability } from '../lib/tables.js';
+import { NO_DINE_IN } from '../lib/orders.js';
 import { TOTAL_TABLES } from '../lib/settings.js';
 import { staffOnly } from '../lib/auth.js';
 
@@ -10,7 +11,7 @@ async function getBookings(request) {
     if (!validDate(date)) return json({ success: false, message: 'Parameter tanggal tidak valid.' }, 400);
 
     const rows = await supabaseRest(
-      `bookings?date=eq.${encodeURIComponent(date)}&select=id,name,phone,date,time,floor,tables,guests,notes,created_at&order=time.asc`
+      `bookings?date=eq.${encodeURIComponent(date)}&${NO_DINE_IN}&select=id,name,phone,date,time,floor,tables,guests,notes,created_at&order=time.asc`
     );
 
     const bookings = (rows || []).map(b => ({

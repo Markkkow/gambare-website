@@ -16,7 +16,8 @@
     const extraBeef  = { ...item('extra-beef', 'Extra Beef', '', 17000, 'Import beef slice'), addOn: true };
     const telurMata  = { ...item('telur-mata-sapi', 'Telur Mata Sapi', '目玉焼き', 8000), addOn: true };
 
-    window.GAMBARE_MENU = [
+    // globalThis: dipakai halaman customer dan juga server (lib/orders.js)
+    globalThis.GAMBARE_MENU = [
         { id: 'ramen', title: 'Ramen', items: [
             item('signature-tori-paitan', 'Signature Tori Paitan Ramen', 'シグネチャー 鶏白湯ラーメン', { Chicken: 50000, 'Saikoro Beef': 65000 }, 'Creamy chicken broth yang smooth dan sedikit spicy, dengan topping signature.'),
             item('truffle-mushroom-sultan', 'Truffle Mushroom Sultan Ramen Wagyu', '', 99000, 'Dry ramen saus krim jamur truffle dengan irisan wagyu meltique.'),

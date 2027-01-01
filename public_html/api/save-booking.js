@@ -1,5 +1,6 @@
 import { json, supabaseRest, validDate, cleanPhone, cleanText } from '../lib/supabase.js';
 import { bookedDuring, SLOTS } from '../lib/tables.js';
+import { DINE_IN, NO_DINE_IN } from '../lib/orders.js';
 import { TOTAL_TABLES } from '../lib/settings.js';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -19,6 +20,8 @@ async function saveBooking(request) {
     if (!validDate(input.date)) return json({ success: false, message: 'Format tanggal tidak valid.' }, 400);
     if (!SLOTS.includes(input.time)) return json({ success: false, message: 'Jam kedatangan tidak valid.' }, 400);
 
+    if (cleanText(input.floor) === DINE_IN) return json({ success: false, message: 'Lantai tidak valid.' }, 400);
+
     const tables = Number.parseInt(input.tables, 10);
     const guests = Number.parseInt(input.guests, 10);
     if (!Number.isInteger(tables) || tables < 1 || tables > TOTAL_TABLES)
@@ -26,7 +29,7 @@ async function saveBooking(request) {
     if (!Number.isInteger(guests) || guests < 1)
       return json({ success: false, message: 'Jumlah tamu tidak valid.' }, 400);
 
-    const existing = await supabaseRest(`bookings?date=eq.${encodeURIComponent(input.date)}&select=id,time,tables`);
+    const existing = await supabaseRest(`bookings?date=eq.${encodeURIComponent(input.date)}&${NO_DINE_IN}&select=id,time,tables`);
 
     // Kalau koneksi putus lalu customer menekan kirim lagi, booking yang sama tidak tersimpan dua kali.
     const requestId = UUID.test(input.requestId || '') ? input.requestId.toLowerCase() : null;

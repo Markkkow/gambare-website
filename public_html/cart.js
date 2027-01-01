@@ -1,6 +1,6 @@
 /* Menu dan keranjang. Data menu ada di menu-data.js.
    Keranjang disimpan di browser customer, lalu ikut terkirim sebagai teks
-   di kolom notes saat booking meja disimpan. */
+   di kolom notes saat booking meja disimpan. Pesanan di tempat dikirim ke /api/orders. */
 window.GambareCart = (function () {
     const STORE = 'gambare-cart';
     const MAX_QTY = 50;
@@ -33,6 +33,7 @@ window.GambareCart = (function () {
     const total = () => lines().reduce((n, l) => n + l.qty * l.price, 0);
 
     function setQty(key, qty) {
+        $('dineDone').hidden = true;
         if (qty <= 0) delete cart[key];
         else cart[key] = Math.min(qty, MAX_QTY);
         save();
@@ -159,8 +160,63 @@ window.GambareCart = (function () {
         document.querySelectorAll('[data-cart-total]').forEach(t => { t.textContent = rupiah(total()); });
         document.querySelectorAll('[data-cart-count]').forEach(t => { t.textContent = n + ' item'; });
         document.querySelectorAll('[data-cart-filled]').forEach(t => { t.hidden = !n; });
-        document.querySelectorAll('[data-cart-empty]').forEach(t => { t.hidden = !!n; });
+        document.querySelectorAll('[data-cart-empty]').forEach(t => { t.hidden = !!n || !$('dineDone').hidden; });
+        if (!n) showDine(false);
         document.body.classList.toggle('has-cart', n > 0);
+    }
+
+    /* ─── Pesan di tempat ─── */
+    function showDine(on) {
+        $('dineForm').hidden = $('dineActions').hidden = !on;
+        $('cartChoice').hidden = on;
+        $('dineError').hidden = true;
+    }
+
+    let lastOrder = { body: '', requestId: '' };
+    async function sendOrder(e) {
+        e.preventDefault();
+        const btn = $('dineSend'), error = $('dineError');
+        if (btn.disabled) return;
+        const order = {
+            table: Number($('dineTable').value), name: $('dineName').value.trim(), note: $('dineNote').value.trim(),
+            items: lines().map(({ key, qty }) => ({ key, qty }))
+        };
+        // Pesanan yang sama memakai requestId yang sama saat dicoba ulang, jadi tidak masuk dua kali
+        const body = JSON.stringify(order);
+        if (body !== lastOrder.body) lastOrder = { body, requestId: crypto.randomUUID() };
+
+        btn.disabled = true;
+        btn.textContent = 'Mengirim...';
+        error.hidden = true;
+        $('cartDrawer').classList.add('sending');
+        try {
+            const res = await fetch('/api/orders', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...order, requestId: lastOrder.requestId })
+            });
+            const result = await res.json().catch(() => ({}));
+            if (!res.ok || !result.success) {
+                error.textContent = res.status < 500 && result.message || 'Pesanan belum terkirim karena ada gangguan. Coba lagi, atau pesan langsung ke kasir.';
+                error.hidden = false;
+                return;
+            }
+            const done = $('dineDone');
+            done.textContent = '';
+            done.append(el('strong', '', 'Pesanan terkirim!'), el('p', '', 'Meja ' + order.table + ', atas nama ' + order.name + '. Estimasi total ' + rupiah(total()) + '.'),
+                el('p', '', 'Pesananmu sudah masuk ke kasir.'));
+            done.hidden = false;
+            lastOrder = { body: '', requestId: '' };
+            $('dineNote').value = '';
+            clear();
+            $('cartClose').focus();
+        } catch (err) {
+            error.textContent = 'Pesanan belum terkirim. Periksa internetmu lalu coba lagi, atau pesan langsung ke kasir.';
+            error.hidden = false;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Kirim Pesanan';
+            $('cartDrawer').classList.remove('sending');
+        }
     }
 
     function init() {
@@ -189,6 +245,14 @@ window.GambareCart = (function () {
         $('cartClose').addEventListener('click', () => drawer.close());
         $('cartClear').addEventListener('click', clear);
         drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); });
+        $('cartDine').addEventListener('click', () => {
+            showDine(true);
+            $('dineForm').scrollIntoView({ block: 'start', behavior: 'smooth' });
+            $('dineTable').focus({ preventScroll: true });
+        });
+        $('dineBack').addEventListener('click', () => { showDine(false); $('cartDine').focus(); });
+        $('dineForm').addEventListener('submit', sendOrder);
+        drawer.addEventListener('close', () => { $('dineDone').hidden = true; render(); });
         $('cartBook').addEventListener('click', () => {
             drawer.close();
             scrollToSection($('booking'));
