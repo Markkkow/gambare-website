@@ -1,5 +1,5 @@
 import { json, supabaseRest, validDate, cleanPhone, cleanText } from '../lib/supabase.js';
-import { bookedDuring, SLOTS } from '../lib/tables.js';
+import { bookedDuring, slotPassed, SLOTS } from '../lib/tables.js';
 import { DINE_IN, NO_DINE_IN } from '../lib/orders.js';
 import { TOTAL_TABLES } from '../lib/settings.js';
 
@@ -34,6 +34,9 @@ async function saveBooking(request) {
     // Kalau koneksi putus lalu customer menekan kirim lagi, booking yang sama tidak tersimpan dua kali.
     const requestId = UUID.test(input.requestId || '') ? input.requestId.toLowerCase() : null;
     if (requestId && existing?.some(b => b.id === requestId)) return json({ success: true, id: requestId });
+
+    if (slotPassed(input.date, input.time))
+      return json({ success: false, message: `Jam ${input.time} sudah lewat. Silakan pilih jam lain.` }, 409);
 
     const available = Math.max(0, TOTAL_TABLES - bookedDuring(existing, input.time));
     if (tables > available)
