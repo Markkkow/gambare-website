@@ -5,9 +5,7 @@ Ini struktur folder yang benar untuk di-upload ke hosting (harus support PHP):
 ```
 public_html/                  (atau folder root domain kamu)
 ├── index.html                 ← halaman customer
-├── kasir.html                 ← dashboard kasir (dikunci PIN)
-├── config.js                  ← API_KEY (publik, aman dilihat customer)
-├── kasir-config.js            ← PIN kasir (JANGAN link dari index.html)
+├── kasir.html                 ← dashboard kasir (login password, lihat SETUP.md)
 ├── images/
 │   ├── logo/
 │   │   └── Untitled_Artwork-1.png     ← logo di navbar
@@ -48,6 +46,8 @@ File PDF menu juga sama, taruh di:
 Kalau nanti mau tambah foto galeri/menu lain, taruh juga di dalam `images/` (boleh bikin subfolder baru misalnya `images/menu/`). Kalau mau tambah PDF lain (misal menu minuman terpisah), taruh juga di `files/`. Jangan ditaruh sejajar dengan `index.html` di folder root lagi, biar rapi.
 
 ## Yang sudah diperbaiki (histori)
+
+> Catatan: poin 1 dan 4 di bawah sudah tidak berlaku. `config.js` dan `kasir-config.js` sudah dihapus; kasir sekarang login dengan password yang diperiksa di server (`KASIR_PASSWORD`, lihat SETUP.md).
 
 1. **PIN kasir bocor ke customer** — sudah dipisah, `config.js` cuma berisi `API_KEY`, `KASIR_PIN` dipindah ke `kasir-config.js` yang hanya di-load oleh `kasir.html`.
 2. **`.htaccess`** — diberi nama benar (dengan titik di depan), ditaruh di `data/`, dan ditambah fallback untuk Apache 2.2 selain 2.4.

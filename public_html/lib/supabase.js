@@ -1,6 +1,5 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const PUBLIC_API_KEY = process.env.PUBLIC_API_KEY || '';
 
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -16,13 +15,6 @@ export function assertConfigured() {
   if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
     throw new Error('SUPABASE_URL / SUPABASE_SECRET_KEY belum diatur di Vercel Environment Variables.');
   }
-}
-
-export function checkPublicKey(request, body = null) {
-  if (!PUBLIC_API_KEY) return true;
-  const url = new URL(request.url);
-  const key = url.searchParams.get('key') || (body && body.key) || request.headers.get('x-api-key');
-  return key === PUBLIC_API_KEY;
 }
 
 export async function supabaseRest(path, options = {}) {

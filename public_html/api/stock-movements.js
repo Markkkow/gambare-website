@@ -1,4 +1,5 @@
-import { json, checkPublicKey, supabaseRest, validDate, cleanText } from '../lib/supabase.js';
+import { json, supabaseRest, validDate, cleanText } from '../lib/supabase.js';
+import { staffOnly } from '../lib/auth.js';
 
 // Jam operasional di Medan → tanggal dihitung dalam WIB (UTC+7)
 const TZ = '+07:00';
@@ -12,7 +13,6 @@ function nextDay(date) {
 async function stockMovements(request) {
   try {
     if (request.method === 'GET') {
-      if (!checkPublicKey(request)) return json({ success: false, message: 'API key tidak valid.' }, 401);
       const url = new URL(request.url);
       const from = url.searchParams.get('from');
       const to = url.searchParams.get('to') || from;
@@ -64,7 +64,6 @@ async function stockMovements(request) {
     let input;
     try { input = await request.json(); }
     catch { return json({ success: false, message: 'Data JSON tidak valid.' }, 400); }
-    if (!checkPublicKey(request, input)) return json({ success: false, message: 'API key tidak valid.' }, 401);
 
     const qty = Number(input.qty);
     if (!input.itemId) return json({ success: false, message: 'Pilih barang terlebih dahulu.' }, 400);
@@ -89,4 +88,4 @@ async function stockMovements(request) {
   }
 }
 
-export default { fetch: stockMovements };
+export default { fetch: staffOnly(stockMovements) };

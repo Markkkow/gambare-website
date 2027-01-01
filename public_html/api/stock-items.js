@@ -1,4 +1,5 @@
-import { json, checkPublicKey, supabaseRest, cleanText } from '../lib/supabase.js';
+import { json, supabaseRest, cleanText } from '../lib/supabase.js';
+import { staffOnly } from '../lib/auth.js';
 
 const PERIODS = ['Per Minggu', 'Per Bulan', '-'];
 
@@ -19,7 +20,6 @@ function itemFields(input) {
 async function stockItems(request) {
   try {
     if (request.method === 'GET') {
-      if (!checkPublicKey(request)) return json({ success: false, message: 'API key tidak valid.' }, 401);
       const rows = await supabaseRest('stock_levels?select=id,name,unit,min_stock,supplier,brand,period,stock&order=supplier.asc,name.asc');
       const items = (rows || []).map(r => ({
         id: r.id, name: r.name, unit: r.unit, supplier: r.supplier || '-', brand: r.brand || '',
@@ -33,7 +33,6 @@ async function stockItems(request) {
     let input;
     try { input = await request.json(); }
     catch { return json({ success: false, message: 'Data JSON tidak valid.' }, 400); }
-    if (!checkPublicKey(request, input)) return json({ success: false, message: 'API key tidak valid.' }, 401);
 
     if (input.action === 'delete') {
       if (!input.id) return json({ success: false, message: 'ID barang wajib diisi.' }, 400);
@@ -78,4 +77,4 @@ async function stockItems(request) {
   }
 }
 
-export default { fetch: stockItems };
+export default { fetch: staffOnly(stockItems) };
