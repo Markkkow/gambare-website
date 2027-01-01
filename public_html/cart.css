@@ -61,17 +61,23 @@
     overflow: hidden; background: #5c3622; border: 3px solid var(--ink); border-radius: 12px 12px 0 0; box-shadow: 6px 6px 0 var(--ink);
 }
 .kedai img { position: absolute; top: 0; left: 50%; width: calc(var(--u) * 192); max-width: none; height: calc(var(--u) * 79); margin-left: calc(var(--u) * -96); image-rendering: pixelated; }
-.kedai-koki { animation: kedai-gerak 1.6s steps(1) infinite; }
+.kedai-koki { animation: kedai-gerak 3.6s steps(1) infinite; }
 @keyframes kedai-gerak { 50% { transform: translateY(var(--u)); } }
 /* Kucing: berkedip sambil menggoyangkan ekor */
-.kedai-kucing { animation: kedai-kucing 2.8s steps(1) infinite; }
+.kedai-kucing { animation: kedai-kucing 6s steps(1) infinite; }
 .kedai-kucing.kedip { opacity: 0; animation-name: kedai-kedip; }
-@keyframes kedai-kucing { 0%, 100% { opacity: 1; } 70% { opacity: 0; } 80% { opacity: 1; } 90% { opacity: 0; } }
-@keyframes kedai-kedip { 0%, 100% { opacity: 0; } 70% { opacity: 1; } 80% { opacity: 0; } 90% { opacity: 1; } }
+@keyframes kedai-kucing { 0%, 100% { opacity: 1; } 76% { opacity: 0; } 84% { opacity: 1; } 92% { opacity: 0; } }
+@keyframes kedai-kedip { 0%, 100% { opacity: 0; } 76% { opacity: 1; } 84% { opacity: 0; } 92% { opacity: 1; } }
 .uap { position: absolute; left: calc(50% + var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: var(--u); height: var(--u); opacity: 0; color: #fff6e6;
     box-shadow: var(--u) calc(var(--u) * -1) currentColor, 0 calc(var(--u) * -2) currentColor;
-    background: currentColor; animation: kedai-uap 2.4s steps(6) infinite; animation-delay: var(--t, 0s); }
+    background: currentColor; animation: kedai-uap 5s steps(6) infinite; animation-delay: var(--t, 0s); }
 @keyframes kedai-uap { 0% { opacity: 0; transform: none; } 35% { opacity: .85; } 100% { opacity: 0; transform: translateY(calc(var(--u) * -6)); } }
+/* HP dengan "Kurangi Gerakan" / hemat baterai: koki diam, kucing berkedip pelan */
+@media (prefers-reduced-motion: reduce) {
+    .kedai-koki, .uap { animation: none; }
+    .uap { opacity: .7; }
+    .kedai-kucing { animation-duration: 8s !important; animation-iteration-count: infinite !important; }
+}
 .kedai + .flipbook { border-radius: 0 0 12px 12px; }
 .flipbook iframe { display: block; width: 100%; height: 100%; border: 0; }
 

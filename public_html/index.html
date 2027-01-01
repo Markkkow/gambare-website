@@ -661,7 +661,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
             .reveal { opacity: 1; transform: none; }
         }
         #sideCounterBox { max-width: 1000px; margin: -1.5rem auto 2rem; text-align: left; }
