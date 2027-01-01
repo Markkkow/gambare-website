@@ -1,4 +1,5 @@
-import { json, checkPublicKey, supabaseRest } from '../lib/supabase.js';
+import { json, supabaseRest } from '../lib/supabase.js';
+import { staffOnly } from '../lib/auth.js';
 
 async function checkoutBooking(request) {
   if (request.method !== 'POST') return json({ success: false, message: 'Method tidak diizinkan.' }, 405);
@@ -7,7 +8,6 @@ async function checkoutBooking(request) {
     try { input = await request.json(); }
     catch { return json({ success: false, message: 'Data JSON tidak valid.' }, 400); }
 
-    if (!checkPublicKey(request, input)) return json({ success: false, message: 'API key tidak valid.' }, 401);
     if (!input.id) return json({ success: false, message: 'ID booking wajib diisi.' }, 400);
 
     await supabaseRest(`bookings?id=eq.${encodeURIComponent(input.id)}`, {
@@ -20,4 +20,4 @@ async function checkoutBooking(request) {
   }
 }
 
-export default { fetch: checkoutBooking };
+export default { fetch: staffOnly(checkoutBooking) };

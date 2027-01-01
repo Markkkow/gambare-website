@@ -1,6 +1,8 @@
-import { json, checkPublicKey, supabaseRest, validDate, cleanPhone, cleanText } from '../lib/supabase.js';
+import { json, supabaseRest, validDate, cleanPhone, cleanText } from '../lib/supabase.js';
+import { bookedDuring, SLOTS } from '../lib/tables.js';
+import { TOTAL_TABLES } from '../lib/settings.js';
 
-const TOTAL_TABLES = 15;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 async function saveBooking(request) {
   if (request.method !== 'POST') return json({ success: false, message: 'Method tidak diizinkan.' }, 405);
@@ -9,14 +11,13 @@ async function saveBooking(request) {
     try { input = await request.json(); }
     catch { return json({ success: false, message: 'Data JSON tidak valid.' }, 400); }
 
-    if (!checkPublicKey(request, input)) return json({ success: false, message: 'API key tidak valid.' }, 401);
-
     for (const field of ['name', 'phone', 'date', 'time', 'floor', 'tables', 'guests']) {
       if (input[field] === undefined || input[field] === null || input[field] === '') {
         return json({ success: false, message: `Field '${field}' wajib diisi.` }, 400);
       }
     }
     if (!validDate(input.date)) return json({ success: false, message: 'Format tanggal tidak valid.' }, 400);
+    if (!SLOTS.includes(input.time)) return json({ success: false, message: 'Jam kedatangan tidak valid.' }, 400);
 
     const tables = Number.parseInt(input.tables, 10);
     const guests = Number.parseInt(input.guests, 10);
@@ -25,12 +26,18 @@ async function saveBooking(request) {
     if (!Number.isInteger(guests) || guests < 1)
       return json({ success: false, message: 'Jumlah tamu tidak valid.' }, 400);
 
-    const existing = await supabaseRest(`bookings?date=eq.${encodeURIComponent(input.date)}&select=tables`);
-    const booked = (existing || []).reduce((sum, b) => sum + (Number(b.tables) || 0), 0);
-    if (booked + tables > TOTAL_TABLES)
-      return json({ success: false, message: `Meja tidak cukup. Sisa: ${Math.max(0, TOTAL_TABLES - booked)}` }, 409);
+    const existing = await supabaseRest(`bookings?date=eq.${encodeURIComponent(input.date)}&select=id,time,tables`);
+
+    // Kalau koneksi putus lalu customer menekan kirim lagi, booking yang sama tidak tersimpan dua kali.
+    const requestId = UUID.test(input.requestId || '') ? input.requestId.toLowerCase() : null;
+    if (requestId && existing?.some(b => b.id === requestId)) return json({ success: true, id: requestId });
+
+    const available = Math.max(0, TOTAL_TABLES - bookedDuring(existing, input.time));
+    if (tables > available)
+      return json({ success: false, message: `Meja tidak cukup untuk jam ${input.time}. Sisa: ${available} meja.` }, 409);
 
     const payload = [{
+      ...(requestId && { id: requestId }),
       name: cleanText(input.name), phone: cleanPhone(input.phone), date: input.date,
       time: input.time, floor: cleanText(input.floor), tables, guests,
       notes: cleanText(input.notes || '')
@@ -42,7 +49,7 @@ async function saveBooking(request) {
     return json({ success: true, id: inserted?.[0]?.id || null });
   } catch (err) {
     console.error(err);
-    return json({ success: false, message: err.message || 'Gagal menyimpan booking.' }, 500);
+    return json({ success: false, message: 'Gagal menyimpan booking.' }, 500);
   }
 }
 
