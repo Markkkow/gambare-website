@@ -47,7 +47,14 @@
 .extra-name { font-weight: 600; font-size: .92rem; }
 .extra-name small { display: block; font-weight: 400; color: var(--brown-mid); }
 .extra .dish-option { gap: 1rem; }
-.menu-foot { margin-top: 2rem; text-align: center; }
+.menu-foot { margin-top: 3rem; text-align: center; }
+.flipbook-title { font: 700 1.5rem 'Playfair Display', serif; }
+.flipbook-hint { margin: .4rem 0 1.25rem; font-size: .92rem; color: var(--brown-mid); }
+.flipbook {
+    max-width: 900px; height: 600px; margin: 0 auto .5rem; overflow: hidden;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink);
+}
+.flipbook iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 .cart-bar {
     position: fixed; z-index: 900; right: 2rem; bottom: 1.5rem;
@@ -89,6 +96,7 @@
     .menu-grid, .menu-grid.cups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
+    .flipbook { height: 460px; box-shadow: 4px 4px 0 var(--ink); }
     .menu-tabs { top: 72px; margin-inline: -5.5vw; padding-inline: 5.5vw; }
     .menu-grid, .menu-grid.cups { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .dish { flex-direction: row; align-items: stretch; }
