@@ -1018,6 +1018,7 @@
                         <option value="22:00">22:00</option>
                         <option value="22:30">22:30</option>
                     </select>
+                    <div class="date-limit-hint error" id="timeHint" role="status"></div>
                 </div>
 
                 <div class="fg">
@@ -1138,14 +1139,44 @@ let pollTimer       = null;
 
 /* Jam yang sedang dihitung: pilihan customer, atau (kalau belum memilih)
    jam terdekat untuk hari ini, atau jam tersibuk untuk tanggal lain. */
+function cafeNow() {
+    // Tanggal dan jam di Medan (WIB), apa pun zona waktu HP customer
+    const wib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString();
+    return { date: wib.slice(0, 10), time: wib.slice(11, 16) };
+}
+
+/* Jam yang sudah lewat atau mejanya habis tidak bisa dipilih */
+function updateTimeOptions() {
+    const select = document.getElementById('bTime');
+    const hint   = document.getElementById('timeHint');
+    const now    = cafeNow();
+    const chosen = select.value;
+    let open = 0;
+    Array.from(select.options).slice(1).forEach(option => {
+        const slot   = availability && availability.slots.find(s => s.time === option.value);
+        const passed = currentViewDate + 'T' + option.value < now.date + 'T' + now.time;
+        const full   = !!slot && slot.available <= 0;
+        const text   = option.value + (passed ? ' (sudah lewat)' : full ? ' (penuh)' : '');
+        if (option.textContent !== text) option.textContent = text;
+        option.disabled = passed || full;
+        if (!option.disabled) open++;
+        if (option.value === chosen && option.disabled) {
+            select.value = '';
+            hint.textContent = 'Jam ' + formatTime(chosen) + (passed ? ' sudah lewat.' : ' sudah penuh.') + ' Silakan pilih jam lain.';
+            updateRamenProgress();
+        }
+    });
+    if (select.value) hint.textContent = '';
+    select.options[0].textContent = open ? 'Pilih jam kedatangan' : 'Tidak ada jam tersisa, pilih tanggal lain';
+}
+
 function getCurrentSlot() {
     if (!availability) return null;
     const chosen = document.getElementById('bTime').value;
     if (chosen) return availability.slots.find(s => s.time === chosen) || null;
-    if (currentViewDate === getLocalDateInputValue()) {
-        const now  = new Date();
-        const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-        return availability.slots.find(s => s.time >= hhmm) || availability.slots[availability.slots.length - 1];
+    const now = cafeNow();
+    if (currentViewDate === now.date) {
+        return availability.slots.find(s => s.time >= now.time) || availability.slots[availability.slots.length - 1];
     }
     return availability.slots.reduce((a, b) => (b.booked > a.booked ? b : a));
 }
@@ -1159,6 +1190,7 @@ function getAvailableTables() {
 async function refreshAvailabilityFromServer(dateStr) {
     if (dateStr !== currentViewDate) availability = null;
     currentViewDate = dateStr;
+    updateTimeOptions();
     try {
         const res = await fetch('/api/get-availability?date=' + encodeURIComponent(dateStr));
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1170,6 +1202,7 @@ async function refreshAvailabilityFromServer(dateStr) {
         availability = null;                       // jangan tampilkan angka yang belum tentu benar
         console.error('Gagal ambil data ketersediaan meja:', err);
     }
+    updateTimeOptions();
     refreshTableUI();
     updateStepperState();
 }
@@ -1791,16 +1824,9 @@ function updateRamenProgress() {
 }
 ['bName','bPhone','bDate','bTime','bTables','bGuests'].forEach(id => { const el=document.getElementById(id); if(el){el.addEventListener('input',updateRamenProgress); el.addEventListener('change',updateRamenProgress);} });
 
-function getLocalDateInputValue(date = new Date()) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
-
 const bDate = document.getElementById('bDate');
-let bookingMinDate = getLocalDateInputValue();
-let bookingMaxDate = (() => { const d = new Date(); d.setDate(d.getDate() + 5); return getLocalDateInputValue(d); })();
+let bookingMinDate = cafeNow().date;
+let bookingMaxDate = new Date(Date.parse(bookingMinDate) + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 function validateBookingDate(showMessage = false) {
     const value = bDate ? bDate.value : '';
@@ -1827,7 +1853,7 @@ if (bDate) {
     });
 }
 
-document.getElementById('bTime').addEventListener('change', () => { refreshTableUI(); updateStepperState(); });
+document.getElementById('bTime').addEventListener('change', () => { updateTimeOptions(); refreshTableUI(); updateStepperState(); });
 
 // Validasi capture agar batas tanggal tetap berlaku walaupun input dimanipulasi.
 const bookingFormForDate = document.getElementById('bookingForm');

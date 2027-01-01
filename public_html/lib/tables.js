@@ -16,6 +16,12 @@ export function bookedDuring(bookings, time) {
   return Math.max(...moments.map(usedAt));
 }
 
+// Apakah jam ini sudah lewat, menurut waktu Medan (WIB)?
+export function slotPassed(date, time, now = Date.now()) {
+  const wib = new Date(now + 7 * 60 * 60 * 1000).toISOString(); // 2027-01-01T15:05:...
+  return `${date}T${time}` < wib.slice(0, 16);
+}
+
 export function slotAvailability(bookings) {
   return SLOTS.map(time => {
     const booked = bookedDuring(bookings, time);
