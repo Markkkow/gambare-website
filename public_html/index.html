@@ -830,20 +830,24 @@
 <section id="menu" class="section">
     <span class="eyebrow">Menu Kami</span>
     <h2 class="section-title reveal">Daftar Menu</h2>
-    <p class="subtitle reveal">Pilih menu favoritmu, masukkan ke keranjang, lalu pesan meja. Pesananmu ikut terkirim bersama booking.</p>
+    <p class="subtitle reveal">Lihat buku menu kami, lalu pilih menu favoritmu di bawahnya. Pesananmu ikut terkirim bersama booking.</p>
     <div class="menu-wrap">
-        <div class="menu-tabs" id="menuTabs" role="group" aria-label="Kategori menu"></div>
-        <div class="menu-grid" id="menuGrid"></div>
-        <div class="menu-extras" id="menuExtras" hidden></div>
-        <div class="menu-foot">
-            <h3 class="flipbook-title">Buku Menu</h3>
-            <p class="flipbook-hint">Geser atau klik halamannya untuk membalik menu.</p>
+        <div class="menu-book">
+            <h3 class="menu-heading">Buku Menu</h3>
+            <p class="menu-hint">Geser atau klik halamannya untuk membalik menu.</p>
             <div class="flipbook">
                 <!-- Flipbook Heyzine: ganti PDF-nya di heyzine.com, atau ganti alamat src kalau membuat flipbook baru -->
                 <iframe title="Buku menu Gambare House" src="https://heyzine.com/flip-book/4a1df40e07.html" loading="lazy" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
             </div>
             <a href="files/menu-gambare-house.pdf" class="pdf-download" download>Download Menu PDF</a>
         </div>
+        <div class="menu-pick" id="pilihMenu">
+            <h3 class="menu-heading">Pilih &amp; Pesan</h3>
+            <p class="menu-hint">Masukkan menu ke keranjang, lalu lanjut pesan meja.</p>
+        </div>
+        <div class="menu-tabs" id="menuTabs" role="group" aria-label="Kategori menu"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+        <div class="menu-extras" id="menuExtras" hidden></div>
     </div>
 </section>
 
@@ -1036,12 +1040,12 @@
                     <div class="order-box">
                         <div data-cart-empty>
                             <p class="cart-hint">Belum ada menu dipilih. Kamu juga bisa pesan nanti di kafe.</p>
-                            <a href="#menu">Pilih menu</a>
+                            <a href="#pilihMenu">Pilih menu</a>
                         </div>
                         <div data-cart-filled hidden>
                             <ul class="cart-lines" id="orderLines"></ul>
                             <div class="cart-total"><span>Estimasi total</span><span data-cart-total></span></div>
-                            <a href="#menu">Tambah menu lain</a>
+                            <a href="#pilihMenu">Tambah menu lain</a>
                         </div>
                     </div>
                 </div>
