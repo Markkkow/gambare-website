@@ -30,6 +30,7 @@ Gunakan struktur:
 │   ├── get-bookings.js
 │   ├── get-availability.js
 │   ├── save-booking.js
+│   ├── orders.js         ← pesanan di tempat
 │   └── checkout-booking.js
 ├── lib/
 │   ├── settings.js   ← jumlah meja & durasi kunjungan
@@ -55,6 +56,9 @@ Lalu buka `/api/get-bookings?date=2026-08-11` di jendela incognito. Hasilnya har
 
 ## Perilaku checkout
 Saat kasir menekan `Tandai Selesai`, endpoint `checkout-booking` menjalankan DELETE di Supabase. Booking hilang dari dashboard dan meja langsung kembali tersedia.
+
+## Pesan di tempat
+Pesanan dari meja disimpan di tabel `bookings` dengan `floor = 'Pesan di tempat'`, jadi tidak perlu mengubah database. Pesanan ini tidak mengurangi sisa meja dan tampil di bagian "Pesanan di Tempat" di kasir. Harga diambil dari `menu-data.js` di server.
 
 ## Stok Kitchen (kasir.html → menu "Stok Kitchen")
 Jalankan ulang `supabase.sql` di SQL Editor (aman dijalankan berkali-kali) untuk membuat tabel `stock_items`, `stock_movements`, dan view `stock_levels`.
