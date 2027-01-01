@@ -118,15 +118,15 @@
     .kedai { --u: calc(90vw / 152); box-shadow: 4px 4px 0 var(--ink); }
     .flipbook { height: 460px; box-shadow: 4px 4px 0 var(--ink); }
     .menu-tabs { top: 72px; margin-inline: -5.5vw; padding-inline: 5.5vw; }
-    /* Makanan: satu kolom dengan foto penuh. Minuman: dua kolom. Foto tidak dipotong. */
-    .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .menu-grid.cups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
-    .cups .dish-body { padding: .7rem; }
-    .cups .dish h3 { font-size: .98rem; }
-    .cups .dish-option { flex-direction: column; align-items: stretch; gap: .4rem; padding: .5rem 0; }
-    .cups .dish-price { display: flex; justify-content: space-between; align-items: baseline; }
-    .cups .qty { justify-content: space-between; }
-    .cups .qty-add { width: 100%; }
+    /* Dua menu per baris, foto utuh. */
+    .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+    .menu-grid .dish-body { padding: .7rem; }
+    .menu-grid .dish h3 { font-size: .98rem; }
+    .menu-grid .dish-desc { font-size: .8rem; }
+    .menu-grid .dish-option { flex-direction: column; align-items: stretch; gap: .4rem; padding: .5rem 0; }
+    .menu-grid .dish-price { display: flex; justify-content: space-between; align-items: baseline; }
+    .menu-grid .qty { justify-content: space-between; }
+    .menu-grid .qty-add { width: 100%; }
     .cart-bar { left: 1rem; right: 1rem; bottom: 1rem; justify-content: space-between; gap: .6rem; padding-inline: .9rem; font-size: .88rem; }
     .cart-bar span + span { padding-left: .6rem; }
 }
