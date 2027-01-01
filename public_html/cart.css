@@ -120,6 +120,10 @@
 
 .order-box { padding: .9rem 1rem; background: var(--cream); border: 2px solid var(--ink); border-radius: 10px; }
 .order-box a { display: inline-block; padding: .5rem 0; color: var(--accent); font-weight: 600; font-size: .88rem; }
+.order-choice { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .7rem; }
+.order-box .order-choice > * { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: .5rem; cursor: pointer; text-align: center; text-decoration: none; font: 600 .88rem 'Inter', sans-serif; color: var(--ink); background: var(--white); border: 2px solid var(--ink); border-radius: 8px; }
+.order-box .order-choice [aria-pressed="true"] { background: #ffd54a; }
+.order-choice [aria-pressed="true"]::before { content: '✓'; margin-right: .4rem; }
 .order-title { font-size: .84rem; font-weight: 500; margin-bottom: .4rem; }
 
 .menu-wrap [hidden], .cart-drawer [hidden], .order-box [hidden] { display: none; }

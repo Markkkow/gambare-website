@@ -1,6 +1,6 @@
 /* Menu dan keranjang. Data menu ada di menu-data.js.
    Keranjang disimpan di browser customer, lalu ikut terkirim sebagai teks
-   di kolom notes saat booking meja disimpan. Pesanan di tempat dikirim ke /api/orders. */
+   di kolom notes saat booking meja disimpan. Pesanan dari meja dikirim ke /api/orders. */
 window.GambareCart = (function () {
     const STORE = 'gambare-cart';
     const MAX_QTY = 50;
@@ -26,6 +26,8 @@ window.GambareCart = (function () {
         } catch (err) { /* penyimpanan rusak atau diblokir: mulai dari kosong */ }
         return clean;
     }
+    // Di form booking: tamu memilih memesan menu setelah tiba di kafe
+    let onSite = false;
     function save() { try { localStorage.setItem(STORE, JSON.stringify(cart)); } catch (err) { /* mode privat */ } }
 
     const lines = () => Object.entries(cart).map(([key, qty]) => ({ key, qty, ...products.get(key) }));
@@ -48,7 +50,8 @@ window.GambareCart = (function () {
             lines().forEach(l => parts.push(l.qty + 'x ' + l.name + ' - ' + rupiah(l.qty * l.price)));
             parts.push('Estimasi total: ' + rupiah(total()));
         }
-        if (note) parts.push((count() ? 'Catatan: ' : '') + note);
+        else if (onSite) parts.push('Pesanan: Pesan di tempat');
+        if (note) parts.push((parts.length ? 'Catatan: ' : '') + note);
         return parts.join('\n');
     }
 
@@ -162,10 +165,13 @@ window.GambareCart = (function () {
         document.querySelectorAll('[data-cart-filled]').forEach(t => { t.hidden = !n; });
         document.querySelectorAll('[data-cart-empty]').forEach(t => { t.hidden = !!n || !$('dineDone').hidden; });
         if (!n) showDine(false);
+        if (n) onSite = false;
+        $('orderOnSite').setAttribute('aria-pressed', onSite);
+        $('orderHint').textContent = onSite ? 'Kamu akan memesan menu saat tiba di kafe.' : 'Pilih menu sekarang, atau pesan saat tiba di kafe.';
         document.body.classList.toggle('has-cart', n > 0);
     }
 
-    /* ─── Pesan di tempat ─── */
+    /* ─── Pesan dari meja ─── */
     function showDine(on) {
         $('dineForm').hidden = $('dineActions').hidden = !on;
         $('cartChoice').hidden = on;
@@ -245,6 +251,7 @@ window.GambareCart = (function () {
         $('cartClose').addEventListener('click', () => drawer.close());
         $('cartClear').addEventListener('click', clear);
         drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); });
+        $('orderOnSite').addEventListener('click', () => { onSite = !onSite; render(); });
         $('cartDine').addEventListener('click', () => {
             showDine(true);
             $('dineForm').scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -265,7 +272,7 @@ window.GambareCart = (function () {
         render();
     }
 
-    function clear() { cart = {}; save(); render(); }
+    function clear() { cart = {}; onSite = false; save(); render(); }
 
     return { init, clear, toNotes };
 })();

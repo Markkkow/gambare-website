@@ -851,7 +851,7 @@
         </div>
         <div class="menu-pick" id="pilihMenu">
             <h3 class="menu-heading">Pilih &amp; Pesan</h3>
-            <p class="menu-hint">Masukkan menu ke keranjang, lalu pesan di tempat atau pesan meja.</p>
+            <p class="menu-hint">Masukkan menu ke keranjang, lalu kirim dari mejamu atau bersama booking.</p>
         </div>
         <div class="menu-tabs" id="menuTabs" role="group" aria-label="Kategori menu"></div>
         <div class="menu-grid" id="menuGrid"></div>
@@ -1047,8 +1047,11 @@
                     <div class="order-title">Pesanan Menu (opsional)</div>
                     <div class="order-box">
                         <div data-cart-empty>
-                            <p class="cart-hint">Belum ada menu dipilih. Kamu juga bisa pesan nanti di kafe.</p>
-                            <a href="#pilihMenu">Pilih menu</a>
+                            <p class="cart-hint" id="orderHint" aria-live="polite"></p>
+                            <div class="order-choice">
+                                <a href="#pilihMenu">Pilih menu</a>
+                                <button type="button" id="orderOnSite" aria-pressed="false">Pesan di tempat</button>
+                            </div>
                         </div>
                         <div data-cart-filled hidden>
                             <ul class="cart-lines" id="orderLines"></ul>
@@ -1092,11 +1095,11 @@
             <button type="button" class="cart-close" id="cartClose" aria-label="Tutup keranjang">×</button>
         </div>
         <div class="cart-scroll">
-            <p class="cart-empty" data-cart-empty>Keranjang masih kosong. Pilih menu dulu, lalu pesan di tempat atau pesan meja.</p>
+            <p class="cart-empty" data-cart-empty>Keranjang masih kosong. Pilih menu dulu, lalu kirim dari mejamu atau bersama booking.</p>
             <div class="dine-done" id="dineDone" role="status" hidden></div>
             <ul class="cart-lines" id="cartLines"></ul>
             <form class="dine-form" id="dineForm" hidden>
-                <h3>Pesan di Tempat</h3>
+                <h3>Kirim Pesanan dari Meja</h3>
                 <div class="fg"><label for="dineTable">Nomor meja</label><input type="number" id="dineTable" required min="1" step="1" inputmode="numeric" placeholder="Lihat nomor di mejamu"></div>
                 <div class="fg"><label for="dineName">Nama</label><input type="text" id="dineName" required maxlength="60" autocomplete="given-name" placeholder="Nama kamu"></div>
                 <div class="fg"><label for="dineNote">Catatan (opsional)</label><input type="text" id="dineNote" maxlength="300" placeholder="Contoh: tidak pedas"></div>
@@ -1106,7 +1109,7 @@
             <div class="cart-total"><span>Estimasi total</span><span data-cart-total></span></div>
             <p class="cart-hint">Belum ada pembayaran di sini.</p>
             <div id="cartChoice">
-                <button type="button" class="btn btn-dark" id="cartDine">Pesan di Tempat</button>
+                <button type="button" class="btn btn-dark" id="cartDine">Sudah di Kafe, Pesan Sekarang</button>
                 <button type="button" class="btn btn-outline" id="cartBook">Pesan Meja untuk Nanti</button>
                 <button type="button" class="cart-clear" id="cartClear">Kosongkan keranjang</button>
             </div>
