@@ -1,9 +1,10 @@
-import { json, checkPublicKey, supabaseRest, validDate } from '../lib/supabase.js';
+import { json, supabaseRest, validDate } from '../lib/supabase.js';
+import { slotAvailability } from '../lib/tables.js';
+import { TOTAL_TABLES } from '../lib/settings.js';
+import { staffOnly } from '../lib/auth.js';
 
 async function getBookings(request) {
   try {
-    if (!checkPublicKey(request)) return json({ success: false, message: 'API key tidak valid.' }, 401);
-
     const url = new URL(request.url);
     const date = url.searchParams.get('date');
     if (!validDate(date)) return json({ success: false, message: 'Parameter tanggal tidak valid.' }, 400);
@@ -18,11 +19,13 @@ async function getBookings(request) {
       guests: b.guests, notes: b.notes || '', status: 'pending', createdAt: b.created_at
     }));
 
-    return json({ success: true, date, bookings });
+    // Jam tersibuk hari itu, untuk ringkasan di halaman kasir
+    const busiest = slotAvailability(rows).reduce((a, b) => (b.booked > a.booked ? b : a));
+    return json({ success: true, date, bookings, total: TOTAL_TABLES, busiest });
   } catch (err) {
     console.error(err);
     return json({ success: false, message: err.message || 'Gagal memuat booking.' }, 500);
   }
 }
 
-export default { fetch: getBookings };
+export default { fetch: staffOnly(getBookings) };

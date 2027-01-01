@@ -9,7 +9,6 @@
     <link rel="apple-touch-icon" href="images/logo/apple-touch-icon.png">
     <title>Gambare House | Cafe & Beverages</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-    <script src="config.js"></script>
     <style>
         :root {
             --brown-deep:  #2e1c15;
@@ -421,7 +420,10 @@
         }
         .modal-dest strong { color: var(--brown-deep); }
 
+        .modal-error { background: rgba(220,38,38,.08); border: 1px solid rgba(220,38,38,.3); color: #991b1b; border-radius: 10px; padding: .75rem .9rem; font-size: .85rem; line-height: 1.5; margin-bottom: 1rem; }
+        .modal-error a { color: inherit; font-weight: 600; }
         .modal-actions { display: flex; gap: .75rem; }
+        #modalSendWA.busy { opacity: .6; pointer-events: none; }
         .modal-actions .btn { flex: 1; }
         .btn-cancel { background: var(--cream-alt); color: var(--brown-mid); border: 1.5px solid rgba(141,110,99,.2); }
         .btn-cancel:hover { background: var(--cream-deep); }
@@ -740,7 +742,7 @@
         <div class="modal-steps">
             <div class="modal-step">
                 <div class="ms-num">1</div>
-                <div class="ms-text">Klik <strong>"Buka WhatsApp"</strong> di bawah</div>
+                <div class="ms-text">Klik <strong>"Simpan & Buka WhatsApp"</strong></div>
             </div>
             <div class="modal-step-arrow">→</div>
             <div class="modal-step">
@@ -762,11 +764,13 @@
             <strong>Gambare House (+62 897-9463-247)</strong>
         </div>
 
+        <div class="modal-error" id="modalError" role="alert" hidden></div>
+
         <div class="modal-actions">
             <button class="btn btn-cancel" id="modalCancel">← Kembali</button>
             <a href="#" class="btn btn-wa" id="modalSendWA" target="_blank" rel="noopener">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.528 5.855L0 24l6.335-1.61A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.003-1.373l-.36-.214-3.726.977.996-3.635-.235-.374A9.817 9.817 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
-                Buka WhatsApp & Kirim
+                <span id="modalSendLabel">Simpan & Buka WhatsApp</span>
             </a>
         </div>
     </div>
@@ -809,24 +813,24 @@
     <!-- TABLE AVAILABILITY IN HERO -->
     <div class="table-banner" id="heroBanner">
         <div class="table-status-item">
-            <div class="table-big-num available" id="heroAvailNum">10</div>
+            <div class="table-big-num available" id="heroAvailNum">–</div>
             <div class="table-label">Meja Tersedia</div>
         </div>
         <div class="table-divider"></div>
         <div class="table-status-item">
-            <div class="table-big-num" style="color:var(--brown-warm)" id="heroBookedNum">0</div>
+            <div class="table-big-num" style="color:var(--brown-warm)" id="heroBookedNum">–</div>
             <div class="table-label">Sudah Dipesan</div>
         </div>
         <div class="table-divider"></div>
         <div class="table-status-item table-progress-wrap">
             <div class="table-progress-label">
                 <span>Kapasitas</span>
-                <span id="heroPercent">0%</span>
+                <span id="heroPercent">–</span>
             </div>
             <div class="table-progress-bar">
                 <div class="table-progress-fill" id="heroProgressFill" style="width:0%"></div>
             </div>
-            <div class="table-label" style="margin-top:.5rem">Total 10 Meja</div>
+            <div class="table-label" style="margin-top:.5rem" id="heroSlotLabel">Memuat...</div>
         </div>
     </div>
 </header>
@@ -857,11 +861,11 @@
         <div class="tcb-left">
             <span class="tcb-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18"/><path d="M5 8v11"/><path d="M19 8v11"/><path d="M3 8l1.5-4h15L21 8"/></svg></span>
             <div>
-                <div class="tcb-label">Meja Tersedia Hari Ini</div>
+                <div class="tcb-label" id="sideCounterLabel">Meja Tersedia</div>
                 <div class="tcb-sub" id="sideCounterSub">Pilih jumlah meja di form di bawah</div>
             </div>
         </div>
-        <div class="tcb-count ok" id="sideCounterNum">10</div>
+        <div class="tcb-count ok" id="sideCounterNum">–</div>
     </div>
 
     <div class="booking-wrap">
@@ -893,7 +897,7 @@
                 <div class="info-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18"/><path d="M5 8v11"/><path d="M19 8v11"/><path d="M3 8l1.5-4h15L21 8"/></svg></div>
                 <div class="info-text">
                     <strong>Kapasitas Meja</strong>
-                    <span>Total 10 meja tersedia per hari</span>
+                    <span id="infoTables">Memuat...</span>
                 </div>
             </div>
 
@@ -1056,39 +1060,52 @@
 
 <script>
 /* ════════════════════════════════════════════════
-   TABLE MANAGEMENT SYSTEM — 10 meja total
-   Data disimpan di server (PHP + JSON file) lewat
-   folder /api — supaya kasir & customer lihat data
-   yang sama, sinkron di semua device.
+   KETERSEDIAAN MEJA
+   Jumlah meja dan durasi kunjungan diatur di lib/settings.js.
+   Server mengirim sisa meja per jam kedatangan.
 ═══════════════════════════════════════════════════ */
-const TOTAL_TABLES = 10;
-const WA_NUMBER   = '628979463247'; // Nomor WA Gambare House (tanpa + atau spasi)
+const WA_NUMBER = '628979463247'; // Nomor WA Gambare House (tanpa + atau spasi)
 
-let liveBookedCount   = 0;
-let currentViewDate   = null;
-let pollTimer         = null;
+let availability    = null;   // { total, slots } dari server; null = belum diketahui
+let currentViewDate = null;
+let pollTimer       = null;
 
-function getBookedTables() {
-    return liveBookedCount;
+/* Jam yang sedang dihitung: pilihan customer, atau (kalau belum memilih)
+   jam terdekat untuk hari ini, atau jam tersibuk untuk tanggal lain. */
+function getCurrentSlot() {
+    if (!availability) return null;
+    const chosen = document.getElementById('bTime').value;
+    if (chosen) return availability.slots.find(s => s.time === chosen) || null;
+    if (currentViewDate === getLocalDateInputValue()) {
+        const now  = new Date();
+        const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        return availability.slots.find(s => s.time >= hhmm) || availability.slots[availability.slots.length - 1];
+    }
+    return availability.slots.reduce((a, b) => (b.booked > a.booked ? b : a));
 }
 
+/* Sisa meja, atau null kalau server belum bisa dihubungi */
 function getAvailableTables() {
-    return TOTAL_TABLES - getBookedTables();
+    const slot = getCurrentSlot();
+    return slot ? slot.available : null;
 }
 
-/* Ambil jumlah meja terpakai untuk tanggal tertentu dari server */
 async function refreshAvailabilityFromServer(dateStr) {
+    if (dateStr !== currentViewDate) availability = null;
     currentViewDate = dateStr;
     try {
-        const res  = await fetch('/api/get-availability?date=' + encodeURIComponent(dateStr) + '&key=' + encodeURIComponent(API_KEY));
+        const res = await fetch('/api/get-availability?date=' + encodeURIComponent(dateStr));
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        liveBookedCount = Number(data.booked) || 0;
-        refreshTableUI();
-        updateStepperState();
+        if (dateStr !== currentViewDate) return;   // tanggal sudah diganti
+        availability = { total: data.total, slots: data.slots };
     } catch (err) {
+        if (dateStr !== currentViewDate) return;
+        availability = null;                       // jangan tampilkan angka yang belum tentu benar
         console.error('Gagal ambil data ketersediaan meja:', err);
     }
+    refreshTableUI();
+    updateStepperState();
 }
 
 /* Polling berkala supaya angka meja tetap ter-update
@@ -1099,31 +1116,40 @@ function startAvailabilityPolling(dateStr) {
     pollTimer = setInterval(() => refreshAvailabilityFromServer(currentViewDate), 15000);
 }
 
-/* Simpan booking baru ke server (dipanggil saat customer klik
-   "Buka WhatsApp & Kirim" di modal konfirmasi) */
+/* Simpan booking ke server. Melempar error kalau tidak tersimpan;
+   err.rejected = true kalau server menolak (misalnya meja penuh). */
 async function saveBookingToServer(data) {
-    try {
-        const res = await fetch('/api/save-booking', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...data, key: API_KEY })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const result = await res.json();
-        if (!result.success) throw new Error(result.message || 'Gagal menyimpan');
-        // Refresh angka meja setelah booking tersimpan
-        refreshAvailabilityFromServer(currentViewDate);
-    } catch (err) {
-        console.error('Gagal simpan booking ke server:', err);
-        toast('Booking terkirim ke WhatsApp, tapi gagal tersimpan ke sistem kasir. Cek koneksi/API server.', false);
+    const res    = await fetch('/api/save-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok || !result.success) {
+        const err = new Error(result.message || 'HTTP ' + res.status);
+        err.rejected = res.status >= 400 && res.status < 500;
+        throw err;
     }
 }
 
 /* Update semua elemen UI yang menampilkan sisa meja */
 function refreshTableUI() {
-    const booked    = getBookedTables();
-    const available = TOTAL_TABLES - booked;
-    const pct       = Math.round((booked / TOTAL_TABLES) * 100);
+    const slot = getCurrentSlot();
+    const submitBtn = document.getElementById('submitBtn');
+    const at = slot ? 'pukul ' + formatTime(slot.time) : '';
+    document.getElementById('heroSlotLabel').textContent    = slot ? 'Untuk ' + at : 'Data meja belum tersedia';
+    document.getElementById('sideCounterLabel').textContent = slot ? 'Meja Tersedia ' + at : 'Meja Tersedia';
+    document.getElementById('infoTables').textContent       = slot ? 'Total ' + availability.total + ' meja' : 'Hubungi kami via WhatsApp';
+
+    if (!slot) {
+        ['heroAvailNum', 'heroBookedNum', 'heroPercent', 'sideCounterNum'].forEach(id => document.getElementById(id).textContent = '–');
+        document.getElementById('heroProgressFill').style.width = '0%';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Pesan Meja via WhatsApp';
+        return;
+    }
+    const { booked, available } = slot;
+    const pct = Math.min(100, Math.round((booked / availability.total) * 100));
 
     // Hero banner
     const heroAvail = document.getElementById('heroAvailNum');
@@ -1152,11 +1178,10 @@ function refreshTableUI() {
     }
 
     // Update submit button
-    const submitBtn = document.getElementById('submitBtn');
     if (submitBtn) {
-        if (available <= 0) {
+        if (available <= 0 && document.getElementById('bTime').value) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Semua Meja Penuh Hari Ini';
+            submitBtn.textContent = 'Meja Penuh di Jam Ini';
         } else {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Pesan Meja via WhatsApp';
@@ -1169,7 +1194,7 @@ function refreshTableUI() {
     if (stepUp && tableInput) {
         const current = parseInt(tableInput.value) || 1;
         stepUp.disabled = current >= available;
-        tableInput.max = available;
+        tableInput.max = Math.max(1, available);
         if (current > available && available > 0) {
             tableInput.value = available;
         }
@@ -1191,7 +1216,7 @@ function updateStepperState() {
     const available = getAvailableTables();
 
     stepDown.disabled = val <= 1;
-    stepUp.disabled   = val >= available;
+    stepUp.disabled   = available !== null && val >= available;
 
     // Hint
     tableHint.textContent = val + ' meja ≈ ' + (val * 2) + '–' + (val * 4) + ' orang';
@@ -1200,11 +1225,15 @@ function updateStepperState() {
     if (sideSub) sideSub.textContent = 'Kamu memilih ' + val + ' meja';
 
     // Availability message
+    if (available === null) {
+        availMsg.className = 'availability-msg';
+        return;
+    }
     const remaining = available - val;
     availMsg.className = 'availability-msg';
 
     if (available <= 0) {
-        availMsg.textContent = 'Maaf, semua meja sudah penuh untuk hari ini. Silakan datang esok hari.';
+        availMsg.textContent = 'Maaf, semua meja sudah penuh di jam ini. Silakan pilih jam lain.';
         availMsg.classList.add('show', 'full');
     } else if (val > available) {
         tableInput.value = available;
@@ -1230,7 +1259,7 @@ if (stepDown) stepDown.addEventListener('click', () => {
 if (stepUp) stepUp.addEventListener('click', () => {
     const val       = parseInt(tableInput.value) || 1;
     const available = getAvailableTables();
-    if (val < available) { tableInput.value = val + 1; updateStepperState(); }
+    if (available === null || val < available) { tableInput.value = val + 1; updateStepperState(); }
 });
 
 /* ════════════════════════════════════════════════
@@ -1318,6 +1347,7 @@ function buildWAUrl(message) {
    BOOKING FORM SUBMIT
 ═══════════════════════════════════════════════════ */
 let pendingBooking = null;
+let savingBooking  = false;
 
 document.getElementById('bookingForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -1337,17 +1367,18 @@ document.getElementById('bookingForm').addEventListener('submit', function(e) {
 
     // Validasi sisa meja
     const available = getAvailableTables();
-    if (tables > available) {
+    if (available !== null && available > 0 && tables > available) {
         toast('Hanya tersisa ' + available + ' meja. Silakan kurangi jumlah meja.', false);
         return;
     }
-    if (available <= 0) {
-        toast('Semua meja sudah penuh hari ini.', false);
+    if (available !== null && available <= 0) {
+        toast('Semua meja sudah penuh di jam ini. Silakan pilih jam lain.', false);
         return;
     }
 
     // Simpan pending booking
-    pendingBooking = { name, phone, date, time, floor: selectedFloor, tables, guests, notes };
+    // requestId tetap sama saat dicoba ulang, jadi booking tidak tersimpan dua kali
+    pendingBooking = { requestId: crypto.randomUUID(), name, phone, date, time, floor: selectedFloor, tables, guests, notes };
 
     // Build pesan preview di modal
     const msg = buildWAMessage(pendingBooking);
@@ -1358,63 +1389,83 @@ document.getElementById('bookingForm').addEventListener('submit', function(e) {
     document.getElementById('modalSendWA').href = buildWAUrl(msg);
 
     // Buka modal
+    document.getElementById('modalError').hidden = true;
     document.getElementById('waModal').classList.add('open');
 });
 
 /* Tombol kirim di modal */
-document.getElementById('modalSendWA').addEventListener('click', function(e) {
+document.getElementById('modalSendWA').addEventListener('click', async function(e) {
     e.preventDefault();
-    if (!pendingBooking) return;
+    if (!pendingBooking || savingBooking) return;
 
-    const waUrl = this.href;
-    const tables = pendingBooking.tables;
+    const booking  = pendingBooking;
+    const waUrl    = this.href;
+    const errorBox = document.getElementById('modalError');
+    const label    = document.getElementById('modalSendLabel');
 
-    // Simpan ke server (PHP) supaya kasir bisa lihat & tersinkron di semua device
-    saveBookingToServer(pendingBooking);
+    savingBooking = true;
+    errorBox.hidden = true;
+    this.classList.add('busy');
+    label.textContent = 'Menyimpan...';
 
-    // Tutup modal
+    // Tunggu sampai booking benar-benar tersimpan sebelum bilang berhasil
+    try {
+        await saveBookingToServer(booking);
+    } catch (err) {
+        console.error('Gagal simpan booking ke server:', err);
+        if (err.rejected) {
+            errorBox.textContent = err.message + ' Booking belum tersimpan.';
+        } else {
+            errorBox.textContent = 'Booking belum tersimpan karena ada gangguan. Coba lagi, atau ';
+            const link = document.createElement('a');
+            link.href = waUrl; link.target = '_blank'; link.rel = 'noopener';
+            link.textContent = 'kirim lewat WhatsApp saja';
+            errorBox.append(link, ' dan tunggu konfirmasi dari kami.');
+        }
+        errorBox.hidden = false;
+        refreshAvailabilityFromServer(currentViewDate);
+        return;
+    } finally {
+        savingBooking = false;
+        this.classList.remove('busy');
+        label.textContent = 'Simpan & Buka WhatsApp';
+    }
+
     document.getElementById('waModal').classList.remove('open');
+    pendingBooking = null;
+    toast('Booking ' + booking.name + ' tersimpan: ' + booking.tables + ' meja, pukul ' + formatTime(booking.time) + '.', true);
 
-    // Reset form
+    // Reset form, tanggal tetap di tanggal yang baru dipesan
     document.getElementById('bookingForm').reset();
+    document.getElementById('bDate').value = booking.date;
     document.getElementById('bTables').value = 1;
-    updateStepperState();
-    updateRamenProgress();
     floorButtons.forEach(b => b.classList.remove('active'));
     floorButtons[0].classList.add('active');
     selectedFloor = floorButtons[0].dataset.floor;
+    updateRamenProgress();
+    refreshAvailabilityFromServer(booking.date);
 
-    // Animasi counter
-    const heroAvail = document.getElementById('heroAvailNum');
-    if (heroAvail) {
-        heroAvail.classList.add('pulse-anim');
-        setTimeout(() => heroAvail.classList.remove('pulse-anim'), 700);
-    }
-
-    // Estimasi sisa meja (angka pasti akan otomatis diperbarui oleh listener Firestore)
-    const remaining = Math.max(0, TOTAL_TABLES - (liveBookedCount + tables));
-    toast('Reservasi ' + pendingBooking.name + ' — ' + tables + ' meja berhasil! Sisa ± ' + remaining + ' meja.', true);
-    pendingBooking = null;
-
-    // Buka WhatsApp — coba tab baru dulu, kalau diblokir browser, fallback ke tab yang sama
+    // Buka WhatsApp: coba tab baru dulu, kalau diblokir browser pakai tab yang sama
     const waWindow = window.open(waUrl, '_blank');
     if (!waWindow || waWindow.closed || typeof waWindow.closed === 'undefined') {
         window.location.href = waUrl;
     }
 });
 
-/* Batal modal */
-document.getElementById('modalCancel').addEventListener('click', () => {
+function closeBookingModal() {
+    if (savingBooking) return;   // jangan ditutup saat sedang menyimpan
     document.getElementById('waModal').classList.remove('open');
     pendingBooking = null;
+}
+
+/* Batal modal */
+document.getElementById('modalCancel').addEventListener('click', () => {
+    closeBookingModal();
 });
 
 /* Klik di luar modal = tutup */
 document.getElementById('waModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        this.classList.remove('open');
-        pendingBooking = null;
-    }
+    if (e.target === this) closeBookingModal();
 });
 
 /* ════════════════════════════════════════════════
@@ -1589,7 +1640,7 @@ function scrollToSection(target) {
     window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
-document.querySelectorAll('a[href^="#"]').forEach(a => {
+document.querySelectorAll('a[href^="#"]:not(#modalSendWA)').forEach(a => {
     a.addEventListener('click', e => {
         const href = a.getAttribute('href');
         if (!href || href === '#') return;
@@ -1707,6 +1758,8 @@ if (bDate) {
         updateRamenProgress();
     });
 }
+
+document.getElementById('bTime').addEventListener('change', () => { refreshTableUI(); updateStepperState(); });
 
 // Validasi capture agar batas tanggal tetap berlaku walaupun input dimanipulasi.
 const bookingFormForDate = document.getElementById('bookingForm');
